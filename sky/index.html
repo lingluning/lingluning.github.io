@@ -32,10 +32,23 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--sky);outline-of
 @media(prefers-reduced-motion:reduce){#status i{animation:none!important}}
 #place{font-size:26px;font-weight:650;line-height:1.25;margin:4px 0 2px;text-wrap:balance}
 #sub{font-size:14px;color:var(--dim);font-variant-numeric:tabular-nums}
-#ban{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--st) + 108px);min-height:44px;padding:0 18px;border-radius:22px;border:1px solid #ffffff26;background:#08141ecc;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}#ban[hidden]{display:none}
-#toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--st) + 108px);display:flex;align-items:center;gap:12px;min-height:48px;padding:4px 18px;border-radius:24px;background:#f2f6f4;color:#0b1820;font-size:15px;font-weight:600;white-space:nowrap;z-index:4;max-width:94vw}#toast[hidden]{display:none}#toast button{border:0;background:none;color:#0a5fa8;font-weight:700;min-height:44px;padding:0 4px}#toast button[hidden]{display:none}
+#ban{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--st) + 134px);min-height:44px;padding:0 18px;border-radius:22px;border:1px solid #ffffff26;background:#08141ecc;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}#ban[hidden]{display:none}
+#toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--st) + 134px);display:flex;align-items:center;gap:12px;min-height:48px;padding:4px 18px;border-radius:24px;background:#f2f6f4;color:#0b1820;font-size:15px;font-weight:600;white-space:nowrap;z-index:4;max-width:94vw}#toast[hidden]{display:none}#toast button{border:0;background:none;color:#0a5fa8;font-weight:700;min-height:44px;padding:0 4px}#toast button[hidden]{display:none}
 #ldeg{font-size:56px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;margin:18px 0 0}#lnote{text-align:center;min-height:3em}#llist{list-style:none;margin:8px 0 16px;padding:0;min-height:270px}#llist li{display:flex;justify-content:space-between;padding:10px 4px;border-bottom:1px solid var(--line);font-size:18px}#llist em{font-style:normal;color:var(--dim);font-variant-numeric:tabular-nums}
 #vlist{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#vlist button{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:#132a39}#cerr{color:var(--bad);min-height:1.4em}
+#sig{display:inline-flex;align-items:flex-end;gap:2px;height:13px}#sig u{width:3px;background:#ffffff3d;border-radius:1px}#sig u:nth-child(1){height:4px}#sig u:nth-child(2){height:7px}#sig u:nth-child(3){height:10px}#sig u:nth-child(4){height:13px}
+#sig[data-q="1"] u:nth-child(-n+1),#sig[data-q="2"] u:nth-child(-n+2),#sig[data-q="3"] u:nth-child(-n+3),#sig[data-q="4"] u{background:var(--ink)}
+#pt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}#pt button{display:grid;justify-items:center;gap:2px;padding:10px 4px;border-radius:12px;border:1px solid var(--line);background:#132a39;font-size:14px}#pt canvas{width:66px;height:66px}#pt small{color:var(--dim);font-size:12px;min-height:2.6em;line-height:1.3}
+#pc{display:flex;gap:14px;flex-wrap:wrap}#pc button{width:46px;height:46px;border-radius:50%;border:0}#ps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}#ps .btn{margin:0}[aria-pressed=true]{outline:3px solid var(--sky);outline-offset:2px}
+#fsel{width:100%;min-height:48px;border-radius:10px;border:1px solid var(--line);background:#07131d;color:var(--ink);font-size:16px;padding:0 10px}[hidden]{display:none!important}
+#tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px 10px;margin:16px 0 6px}#tiles span{display:block;font-size:13px;color:var(--dim)}#tiles b{font-size:24px;font-weight:650;white-space:nowrap}#sread{color:var(--ink);font-variant-numeric:tabular-nums;min-height:1.5em}
+#stats svg{display:block;width:100%;touch-action:pan-y}#stats h3{margin:14px 0 0}.ax{fill:#b3c3c8;font-size:11px;font-variant-numeric:tabular-nums}.pk{fill:#eaf1ee;font-size:12px;font-weight:600}
+summary{min-height:44px;line-height:44px;color:var(--sky)}#stats table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}#stats th,#stats td{text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}#stats th:first-child,#stats td:first-child{text-align:left}
+label.file{display:grid;place-items:center;color:var(--ink);font-size:16px;position:relative;margin-top:10px}.file input{position:absolute;inset:0;opacity:0;height:100%}
+#accl{list-style:none;margin:0;padding:0}#accl li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}#accl em{font-style:normal;color:var(--dim)}
+#loc{pointer-events:auto;border:0;background:none;color:var(--ink);font-size:15px;font-weight:600;padding:9px 12px 9px 0;margin:-4px 0 -12px;text-shadow:0 1px 3px #000;font-variant-numeric:tabular-nums;text-align:left}
+.lc{padding:4px 0 18px;border-bottom:1px solid var(--line)}.lc h3{color:var(--dim);font-size:14px;font-weight:400;margin:16px 0 2px}.lt{display:flex;align-items:center;gap:14px}.lt>b{font-size:46px;line-height:1.1;font-weight:650;font-variant-numeric:tabular-nums}.lt span{font-size:16px}.lt small{display:block;color:var(--dim);font-size:13px}.lw{color:var(--ink);font-size:20px;font-weight:600;margin:6px 0 0}.la{color:var(--amber)}
+#plan{display:grid;gap:3px;padding:14px 16px;border-radius:12px;background:#132a39;margin-bottom:6px;font-variant-numeric:tabular-nums}#plan b{font-size:20px}#plan span{font-size:14px;color:var(--dim)}#sl{margin:6px 0 10px}#sl td{font-size:15px}
 #tools{position:fixed;right:calc(var(--sr) + 12px);display:grid;gap:8px}
 #tools button{width:46px;height:46px;border-radius:12px;border:1px solid #ffffff26;background:#08141eb3;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);display:grid;place-items:center;padding:0}
 #tools svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -77,13 +90,14 @@ input{color:var(--ink);width:100%;min-height:48px;margin-top:4px;background:#071
 </head>
 <body>
 <canvas id="gl" aria-hidden="true"></canvas><canvas id="map" aria-label="当前位置地图"></canvas>
-<div id="top"><div id="status"><i></i><span></span></div><div id="place">还没有定位</div><div id="sub"></div></div>
+<div id="top"><div id="status"><i></i><em id="sig" role="img" data-q="0" hidden><u></u><u></u><u></u><u></u></em><span></span></div><div id="place">还没有定位</div><div id="sub"></div><button id="loc" hidden></button></div>
 <button id="ban" hidden></button>
 <div id="tools">
 <button id="zin" aria-label="放大"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
 <button id="zout" aria-label="缩小"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
 <button id="follow" class="on" aria-label="回到我的位置"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
 <button id="cal" aria-label="校准位置"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.500a7 7 0 0 1 14 0C19 14.800 12 21 12 21zM9.300 9.800l2 2 3.500-3.800"/></svg></button>
+<button id="data" aria-label="飞行数据"><svg viewBox="0 0 24 24"><path d="M4 4v16h16M8 14l3-4 3 2 5-6"/></svg></button>
 <button id="cfg" aria-label="准备与自检"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg></button>
 </div>
 <div id="panel">
@@ -94,6 +108,32 @@ input{color:var(--ink);width:100%;min-height:48px;margin-top:4px;background:#071
 </div></div>
 
 <div id="toast" role="status" hidden><span id="tt"></span><button id="tu">撤销</button></div>
+<section class="sheet" id="lsheet" hidden><div>
+<div class="hd"><h2>当地时间和天气</h2><button class="x" data-close>完成</button></div><div id="lbody"></div><p id="lup"></p>
+</div></section>
+<section class="sheet" id="psheet" hidden><div>
+<div class="hd"><h2>飞机样式</h2><button class="x" data-close>完成</button></div>
+<p>机型会影响推算用的巡航速度，不确定就选“通用”。</p><div id="pt"></div>
+<h3>颜色</h3><div id="pc"></div><h3>大小</h3><div id="ps"></div>
+</div></section>
+<section class="sheet" id="share" hidden><div>
+<div class="hd"><h2>分享航班</h2><button class="x" data-close>完成</button></div>
+<p id="snote"></p><button class="btn main" id="sgo">分享链接</button>
+<p>对方打开链接，会从你分享的那一刻起推算你飞到了哪里，不用安装。这不是实时定位，有网时再发一次就会更新。拿到链接的人都能看到里面的位置。</p>
+<h3>打开别人的航班</h3><label>粘贴链接<input id="simp" autocomplete="off" inputmode="url"></label><button class="btn" id="simpb">查看</button><p id="serr" role="status"></p>
+</div></section>
+<section class="sheet" id="stats" hidden><div>
+<div class="hd"><h2>飞行数据</h2><button class="x" data-close>完成</button></div>
+<select id="fsel" aria-label="选择航班"></select>
+<p id="sempty">还没有数据。飞行中收到 GPS 信号后，会自动记录高度和速度。</p>
+<div id="sbody"><div id="tiles"></div><table id="sl"></table><p id="sread" role="status"></p>
+<div id="hw"><h3>高度（m）</h3><svg id="c1" role="img"></svg></div><div id="vw"><h3>地速（km/h）</h3><svg id="c2" role="img"></svg></div>
+<p>只统计 GPS 实测的点，线断开的地方是没有信号。</p>
+<details><summary>查看数据表</summary><table><thead><tr><th>时间</th><th>高度 m</th><th>地速 km/h</th></tr></thead><tbody id="stab"></tbody></table></details>
+<button class="btn" id="smap">在地图上显示</button><button class="btn" id="sarc">结束并存入历史</button><button class="btn" id="csv">导出表格（CSV）</button><button class="btn" id="gpx">导出轨迹（GPX）</button><button class="btn" id="sdel">删除这次航班</button></div>
+<label class="btn file">导入 GPX 轨迹<input id="gin" type="file" accept=".gpx,application/gpx+xml,application/xml,text/xml"></label>
+<div id="accw"><h3>估算准不准</h3><p>GPS 恢复时，自动对比当时的估算。</p><ul id="accl"></ul></div>
+</div></section>
 <section class="sheet" id="csheet" hidden><div>
 <div class="hd"><h2>校准位置</h2><button class="x" data-close>取消</button></div>
 <p>没有 GPS 时，用下面任意一种办法把估算拉准，随时可以重复。</p>
@@ -117,23 +157,25 @@ input{color:var(--ink);width:100%;min-height:48px;margin-top:4px;background:#071
 </div></section>
 <section class="sheet" id="setup" hidden><div>
 <div class="hd"><h2>起飞前准备</h2><button class="x" data-close>完成</button></div>
+<div id="plan" hidden><b id="pl1"></b><span id="pl2"></span><span id="pl3"></span></div>
 <p id="a2hs" hidden>请先在 Safari 点“分享”→“添加到主屏幕”，再从主屏幕图标打开本页做下面的准备。Safari 里下载的地图不会带到主屏幕的 App 里。</p>
 <ul class="chk" id="chk"></ul>
 <p id="verdict" role="status"></p>
-<button class="btn main" id="dl">下载离线地图</button>
+<button class="btn main" id="dl">一键准备全部数据</button>
 <button class="btn" id="gps">开始定位</button>
 <button class="btn" id="mot">允许动作传感器</button>
 <h3>登机口做一次</h3>
-<p>起飞前半小时内再定位一次，机上找卫星会快很多。起飞滑跑时保持本页打开、手机放稳，会自动记下起飞时间。</p>
+<p>起飞前半小时内再定位一次，机上找卫星会快很多。之后保持本页打开、手机放稳，滑行、起飞、爬升、巡航、下降、着陆和到达都会自动识别。</p>
 <h3>机上收不到信号时</h3>
 <p>坐靠窗位，把手机贴近舷窗，保持屏幕亮着。第一次定位可能要几分钟，偶尔十几分钟。</p>
 <p>飞行模式下请确认“设置 → 隐私与安全性 → 定位服务”是开启的，并允许 Safari 网站使用“精确位置”。</p>
 <h3>其他</h3>
 <button class="btn" id="demo">演示一段飞行</button>
-<button class="btn" id="gpx">导出飞行轨迹（GPX）</button>
-<button class="btn" id="clr">清除飞行轨迹</button>
+<button class="btn" id="oplane">更换飞机样式</button>
+<button class="btn" id="oshare">分享航班</button>
+<button class="btn" id="clr">清除本次轨迹</button>
 <p>卫星影像较大，建议连 Wi-Fi 下载。设好航线后，联网时会自动下载沿线高清影像。</p>
-<p>影像：NASA EOSDIS GIBS（Blue Marble、VIIRS 夜间灯光）。地图：Natural Earth（world-atlas）。机场：OurAirports。位置只保存在这台手机上。仅供娱乐，不可用于导航。</p>
+<p>影像：NASA EOSDIS GIBS（Blue Marble、VIIRS 夜间灯光）。地图：Natural Earth（world-atlas）。机场：OurAirports。高空风和天气：Open-Meteo（CC BY 4.0）。位置只保存在这台手机上；获取高空风和天气时，会把航线坐标和约 10 km 精度的当前位置发给 Open-Meteo。仅供娱乐，不可用于导航。</p>
 </div></section>
 
 <section class="sheet" id="rsheet" hidden><div>
@@ -141,12 +183,13 @@ input{color:var(--ink);width:100%;min-height:48px;margin-top:4px;background:#071
 <label>出发机场<input id="from" autocomplete="off" autocapitalize="characters" placeholder="城市或三字码，如 KIX"></label><div class="sug" id="sfrom"></div>
 <label>到达机场<input id="to" autocomplete="off" autocapitalize="characters" placeholder="城市或三字码，如 XIY"></label><div class="sug" id="sto"></div>
 <label>途经点（可选）<input id="via" autocomplete="off" placeholder="城市或机场，按飞行顺序添加"></label><div class="sug" id="svia"></div><div id="vlist"></div>
+<div id="flw" hidden><button class="btn" id="fl"></button></div>
 <div id="ru" hidden><p>最短航线会穿过俄罗斯，很多航空公司会绕开。先看看座椅屏幕上的航线，如果绕开，选一条接近的：</p><div class="two"><button class="btn" id="rn">北线（经白令海峡）</button><button class="btn" id="rs">南线（经中亚）</button></div></div>
 <label>起飞时间（按手机当前时区）<input id="dep" type="datetime-local"></label>
 <button class="btn" id="now">刚刚起飞</button>
 <div class="two"><label>飞行时长：小时<input id="dh" type="number" inputmode="numeric" min="0" max="20" placeholder="可不填"></label><label>分钟<input id="dm" type="number" inputmode="numeric" min="0" max="59" placeholder="可不填"></label></div>
 <p>不填时长时，按巡航速度和季节平均高空风估算。机票上的时长含滑行，填的时候减去约 30 分钟。</p><p id="err" role="alert"></p>
-<button class="btn main" id="save">保存航线</button><button class="btn" id="del">删除航线</button>
+<button class="btn main" id="save">保存航线</button><button class="btn" id="rshare">分享航班</button><button class="btn" id="del">删除航线</button>
 </div></section>
 <script src="app.js"></script>
 </body></html>
