@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>机上定位</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="机上定位">
+<meta name="theme-color" content="#07131d">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:dark;--ink:#eaf1ee;--dim:#b3c3c8;--panel:#0c1c28;--line:#26404d;--amber:#ffb84d;--sky:#8fd3ff;--bad:#ff8d7a;--ok:#86d9a5;
+ --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#07131d;color:var(--ink);font:16px/1.45 -apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif;overscroll-behavior:none}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+#map{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#top{position:fixed;left:0;right:0;top:0;padding:calc(var(--st) + 12px) calc(var(--sr) + 16px) 26px calc(var(--sl) + 16px);pointer-events:none;background:linear-gradient(#040a10d9,#040a108c 62%,#040a1000);text-shadow:0 1px 3px #000}
+#status{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--dim)}
+#status i{width:9px;height:9px;border-radius:50%;background:var(--dim);flex:none}
+#status.gps i{background:var(--ok)}#status.search i{background:var(--amber);animation:p 1.4s infinite}
+#status.est i,#status.old i,#status.coarse i{background:transparent;border:2px solid var(--amber)}#status.bad i{background:var(--bad)}
+@keyframes p{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){#status i{animation:none!important}}
+#place{font-size:26px;font-weight:650;line-height:1.25;margin:4px 0 2px;text-wrap:balance}
+#sub{font-size:14px;color:var(--dim);font-variant-numeric:tabular-nums}
+#ban{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--st) + 108px);min-height:44px;padding:0 18px;border-radius:22px;border:1px solid #ffffff26;background:#08141ecc;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}#ban[hidden]{display:none}
+#toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--st) + 108px);display:flex;align-items:center;gap:12px;min-height:48px;padding:4px 18px;border-radius:24px;background:#f2f6f4;color:#0b1820;font-size:15px;font-weight:600;white-space:nowrap;z-index:4;max-width:94vw}#toast[hidden]{display:none}#toast button{border:0;background:none;color:#0a5fa8;font-weight:700;min-height:44px;padding:0 4px}#toast button[hidden]{display:none}
+#ldeg{font-size:56px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;margin:18px 0 0}#lnote{text-align:center;min-height:3em}#llist{list-style:none;margin:8px 0 16px;padding:0;min-height:270px}#llist li{display:flex;justify-content:space-between;padding:10px 4px;border-bottom:1px solid var(--line);font-size:18px}#llist em{font-style:normal;color:var(--dim);font-variant-numeric:tabular-nums}
+#vlist{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#vlist button{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:#132a39}#cerr{color:var(--bad);min-height:1.4em}
+#tools{position:fixed;right:calc(var(--sr) + 12px);display:grid;gap:8px}
+#tools button{width:46px;height:46px;border-radius:12px;border:1px solid #ffffff26;background:#08141eb3;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);display:grid;place-items:center;padding:0}
+#tools svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#follow.on{color:var(--amber);border-color:var(--amber)}
+#panel{position:fixed;left:0;right:0;bottom:0;background:#08141ec7;-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);border-radius:20px 20px 0 0;box-shadow:inset 0 1px #ffffff24;padding:16px calc(var(--sr) + 16px) calc(var(--sb) + 12px) calc(var(--sl) + 16px)}
+#route{display:block;width:100%;background:none;border:0;padding:0 0 10px;text-align:left}
+#rt{display:flex;justify-content:space-between;gap:12px;font-size:15px}
+#rt b{font-weight:600}#rt span:last-child{color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
+#bar{height:4px;border-radius:2px;background:#ffffff26;margin-top:8px;overflow:hidden}
+#bar div{height:100%;width:0;background:var(--amber)}
+#win{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:2px 0 10px;font-size:14px}#win[hidden]{display:none}#win span{display:block;font-size:12px;color:var(--dim)}#win b{font-weight:600}#win div+div{text-align:right}
+#nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#nums dt{font-size:12px;color:var(--dim)}#nums dl,#nums dd{margin:0}
+#nums dd{font-size:21px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.25;white-space:nowrap}
+#nums small{display:block;font-size:12px;font-weight:400;color:var(--dim)}
+.sheet{position:fixed;inset:0;background:var(--panel);overflow:auto;-webkit-overflow-scrolling:touch;padding:calc(var(--st) + 14px) calc(var(--sr) + 18px) calc(var(--sb) + 28px) calc(var(--sl) + 18px);z-index:5}
+.sheet[hidden]{display:none}
+.sheet>div{max-width:520px;margin:0 auto}
+.hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+h2{font-size:22px;margin:0}h3{font-size:16px;margin:24px 0 8px}
+p{margin:8px 0;color:var(--dim);font-size:15px}
+.x{border:0;background:none;color:var(--sky);min-height:44px;padding:0 4px}
+.btn{display:block;width:100%;min-height:50px;border-radius:12px;border:1px solid var(--line);background:#132a39;margin-top:10px;font-weight:600}
+.btn.main{background:var(--amber);border-color:var(--amber);color:#1c1303}
+.btn:disabled{opacity:.5}
+ul.chk{list-style:none;margin:12px 0;padding:0}
+ul.chk li{display:grid;grid-template-columns:26px 1fr;padding:9px 0;border-bottom:1px solid var(--line)}
+ul.chk em{font-style:normal;color:var(--dim);font-size:14px;display:block;grid-column:2}
+ul.chk .s{font-weight:700;color:var(--dim)}.chk .ok .s{color:var(--ok)}.chk .bad .s{color:var(--bad)}.chk .run .s{color:var(--amber)}
+#verdict{font-size:16px;color:var(--ink);font-weight:600}
+label{display:block;font-size:14px;color:var(--dim);margin-top:14px}
+input{color:var(--ink);width:100%;min-height:48px;margin-top:4px;background:#07131d;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:17px;-webkit-appearance:none;appearance:none}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sug button{display:flex;gap:10px;width:100%;min-height:46px;align-items:center;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:6px 4px}
+.sug b{color:var(--sky);width:42px;flex:none}
+#err{color:var(--bad)}
+@media(orientation:landscape) and (max-height:500px){#panel{right:auto;width:46%;border-radius:0 20px 0 0}#top{right:54%;background:none}#nums{grid-template-columns:1fr 1fr}#place{font-size:20px}}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas><canvas id="map" aria-label="当前位置地图"></canvas>
+<div id="top"><div id="status"><i></i><span></span></div><div id="place">还没有定位</div><div id="sub"></div></div>
+<button id="ban" hidden></button>
+<div id="tools">
+<button id="zin" aria-label="放大"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+<button id="zout" aria-label="缩小"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+<button id="follow" class="on" aria-label="回到我的位置"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+<button id="cal" aria-label="校准位置"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.500a7 7 0 0 1 14 0C19 14.800 12 21 12 21zM9.300 9.800l2 2 3.500-3.800"/></svg></button>
+<button id="cfg" aria-label="准备与自检"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg></button>
+</div>
+<div id="panel">
+<button id="route"><span id="rt"><b>设置航线</b><span>没有信号时可估算位置</span></span><div id="bar"><div></div></div></button>
+<div id="win" hidden><div><span>左窗</span><b id="wl"></b></div><div><span>右窗</span><b id="wr"></b></div></div>
+<div id="nums">
+<dl><dt>地速</dt><dd id="n1">–</dd></dl><dl><dt>高度</dt><dd id="n2">–</dd></dl><dl><dt>航向</dt><dd id="n3">–</dd></dl><dl><dt>剩余时间</dt><dd id="n4">–</dd></dl>
+</div></div>
+
+<div id="toast" role="status" hidden><span id="tt"></span><button id="tu">撤销</button></div>
+<section class="sheet" id="csheet" hidden><div>
+<div class="hd"><h2>校准位置</h2><button class="x" data-close>取消</button></div>
+<p>没有 GPS 时，用下面任意一种办法把估算拉准，随时可以重复。</p>
+<h3>看座椅屏幕或听机长广播</h3>
+<label>剩余距离（km）<input id="ckm" type="number" inputmode="numeric" min="0" placeholder="最准，优先填这个"></label>
+<div class="two"><label>剩余时间：小时<input id="ch" type="number" inputmode="numeric" min="0" max="20" placeholder="可不填"></label><label>分钟<input id="cm" type="number" inputmode="numeric" min="0" max="59" placeholder="可不填"></label></div>
+<button class="btn main" id="cgo">校准</button><p id="cerr" role="alert"></p>
+<h3>认出了窗外的地方</h3>
+<button class="btn" id="cpick">在地图上点出我的位置</button>
+<h3>看到日出或日落</h3>
+<p>太阳刚露头，或刚完全沉下去的一瞬间点。远处有云时会偏。</p>
+<div class="two"><button class="btn" id="csun1">太阳刚露头</button><button class="btn" id="csun2">太阳刚沉没</button></div>
+<h3>那边是什么？</h3>
+<button class="btn" id="clook">用手机指向窗外识别</button>
+</div></section>
+<section class="sheet" id="look" hidden><div>
+<div class="hd"><h2>指向识别</h2><button class="x" data-close>完成</button></div>
+<p>把手机放平，让手机顶端指向你想认的方向。</p>
+<div id="ldeg">–</div><p id="lnote"></p><ul id="llist"></ul>
+<button class="btn main" id="lnose">手机顶端已对准机头</button>
+</div></section>
+<section class="sheet" id="setup" hidden><div>
+<div class="hd"><h2>起飞前准备</h2><button class="x" data-close>完成</button></div>
+<p id="a2hs" hidden>请先在 Safari 点“分享”→“添加到主屏幕”，再从主屏幕图标打开本页做下面的准备。Safari 里下载的地图不会带到主屏幕的 App 里。</p>
+<ul class="chk" id="chk"></ul>
+<p id="verdict" role="status"></p>
+<button class="btn main" id="dl">下载离线地图</button>
+<button class="btn" id="gps">开始定位</button>
+<button class="btn" id="mot">允许动作传感器</button>
+<h3>登机口做一次</h3>
+<p>起飞前半小时内再定位一次，机上找卫星会快很多。起飞滑跑时保持本页打开、手机放稳，会自动记下起飞时间。</p>
+<h3>机上收不到信号时</h3>
+<p>坐靠窗位，把手机贴近舷窗，保持屏幕亮着。第一次定位可能要几分钟，偶尔十几分钟。</p>
+<p>飞行模式下请确认“设置 → 隐私与安全性 → 定位服务”是开启的，并允许 Safari 网站使用“精确位置”。</p>
+<h3>其他</h3>
+<button class="btn" id="demo">演示一段飞行</button>
+<button class="btn" id="gpx">导出飞行轨迹（GPX）</button>
+<button class="btn" id="clr">清除飞行轨迹</button>
+<p>卫星影像较大，建议连 Wi-Fi 下载。设好航线后，联网时会自动下载沿线高清影像。</p>
+<p>影像：NASA EOSDIS GIBS（Blue Marble、VIIRS 夜间灯光）。地图：Natural Earth（world-atlas）。机场：OurAirports。位置只保存在这台手机上。仅供娱乐，不可用于导航。</p>
+</div></section>
+
+<section class="sheet" id="rsheet" hidden><div>
+<div class="hd"><h2>航线</h2><button class="x" data-close>取消</button></div>
+<label>出发机场<input id="from" autocomplete="off" autocapitalize="characters" placeholder="城市或三字码，如 KIX"></label><div class="sug" id="sfrom"></div>
+<label>到达机场<input id="to" autocomplete="off" autocapitalize="characters" placeholder="城市或三字码，如 XIY"></label><div class="sug" id="sto"></div>
+<label>途经点（可选）<input id="via" autocomplete="off" placeholder="城市或机场，按飞行顺序添加"></label><div class="sug" id="svia"></div><div id="vlist"></div>
+<div id="ru" hidden><p>最短航线会穿过俄罗斯，很多航空公司会绕开。先看看座椅屏幕上的航线，如果绕开，选一条接近的：</p><div class="two"><button class="btn" id="rn">北线（经白令海峡）</button><button class="btn" id="rs">南线（经中亚）</button></div></div>
+<label>起飞时间（按手机当前时区）<input id="dep" type="datetime-local"></label>
+<button class="btn" id="now">刚刚起飞</button>
+<div class="two"><label>飞行时长：小时<input id="dh" type="number" inputmode="numeric" min="0" max="20" placeholder="可不填"></label><label>分钟<input id="dm" type="number" inputmode="numeric" min="0" max="59" placeholder="可不填"></label></div>
+<p>不填时长时，按巡航速度和季节平均高空风估算。机票上的时长含滑行，填的时候减去约 30 分钟。</p><p id="err" role="alert"></p>
+<button class="btn main" id="save">保存航线</button><button class="btn" id="del">删除航线</button>
+</div></section>
+<script src="app.js"></script>
+</body></html>
