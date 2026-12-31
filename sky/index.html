@@ -95,6 +95,17 @@ input{color:var(--ink);width:100%;min-height:48px;margin-top:4px;background:#071
 #gpsMode{color:var(--amber)}
 #gpsDetails p{font-size:13px;line-height:1.6}
 #gpsRecent{white-space:pre-line;border-block:1px solid var(--line);padding:8px 0}
+
+#airRow{display:flex;gap:10px;align-items:center}
+#route{min-width:0;flex:1}
+#rt{flex-wrap:wrap;gap:2px 6px}
+#airOpen{background:#132a39;border:1px solid var(--line);border-radius:10px;min-height:44px;color:var(--sky);font-size:13px;flex:none;padding:0 10px;margin-bottom:8px}
+#airSheet [aria-pressed=true]{color:var(--amber);border-color:var(--amber)}
+#airView{overflow:auto;width:100%;aspect-ratio:1;border-radius:14px;overscroll-behavior:contain;background:#07131d}
+#airImage{display:block;aspect-ratio:1;max-width:none;user-select:none;-webkit-touch-callout:none}
+#airZoom{display:grid;grid-template-columns:1fr 2fr 1fr;gap:8px}
+#airSheet .airCredit{font-size:12px}
+#airSheet a{color:var(--sky)}
 </style>
 </head>
 <body>
@@ -110,7 +121,7 @@ input{color:var(--ink);width:100%;min-height:48px;margin-top:4px;background:#071
 <button id="cfg" aria-label="准备与自检"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg></button>
 </div>
 <div id="panel">
-<button id="route"><span id="rt"><b>设置航线</b><span>没有信号时可估算位置</span></span><div id="bar"><div></div></div></button>
+<div id="airRow"><button id="route"><span id="rt"><b>设置航线</b><span>没有信号时可估算位置</span></span><div id="bar"><div></div></div></button><button id="airOpen" hidden>机场卫星图</button></div>
 <div id="win" hidden><div><span>左窗</span><b id="wl"></b></div><div><span>右窗</span><b id="wr"></b></div></div>
 <div id="nums">
 <dl><dt>地速</dt><dd id="n1">–</dd></dl><dl><dt>高度</dt><dd id="n2">–</dd></dl><dl><dt>航向</dt><dd id="n3">–</dd></dl><dl><dt>剩余时间</dt><dd id="n4">–</dd></dl>
@@ -167,13 +178,14 @@ input{color:var(--ink);width:100%;min-height:48px;margin-top:4px;background:#071
 <section class="sheet" id="setup" hidden><div>
 <div class="hd"><h2>起飞前准备</h2><button class="x" data-close>完成</button></div>
 <div id="plan" hidden><b id="pl1"></b><span id="pl2"></span><span id="pl3"></span></div>
+<button id="airSetup" class="btn" hidden>机场卫星图</button>
 <p id="a2hs" hidden>请先在 Safari 点“分享”→“添加到主屏幕”，再从主屏幕图标打开本页做下面的准备。Safari 里下载的地图不会带到主屏幕的 App 里。</p>
 <ul class="chk" id="chk"></ul>
 <p id="verdict" role="status"></p>
 <button class="btn main" id="dl">一键准备全部数据</button>
 <button class="btn" id="gps">开始定位</button>
 <details id="gpsDetails">
-<summary>定位诊断与日志 · 6.3</summary>
+<summary>定位诊断与日志 · 6.4</summary>
 <dl>
 <dt>位置来源</dt><dd id="gpsMode"></dd>
 <dt>定位状态</dt><dd id="gpsState"></dd>
@@ -193,7 +205,7 @@ input{color:var(--ink);width:100%;min-height:48px;margin-top:4px;background:#071
 <button class="btn" id="mot">允许动作传感器</button>
 <h3>登机口做一次</h3>
 <p>起飞前在开阔处确认一次定位。之后保持本页打开、手机放稳，滑行、起飞、爬升、巡航、下降、着陆和到达都会自动识别。</p>
-<h3>机上收不到信号时 · 6.3</h3>
+<h3>机上收不到信号时 · 6.4</h3>
 <p>坐靠窗位，把手机贴近舷窗，保持屏幕亮着。页面会自动重试，无需反复点击。长时间无信号时，可按座椅屏幕上的剩余距离校准估算。</p>
 <p>飞行模式下请确认“设置 → 隐私与安全性 → 定位服务”是开启的，并允许 Safari 网站使用“精确位置”。</p>
 <h3>其他</h3>
@@ -201,8 +213,8 @@ input{color:var(--ink);width:100%;min-height:48px;margin-top:4px;background:#071
 <button class="btn" id="oplane">更换飞机样式</button>
 <button class="btn" id="oshare">分享航班</button>
 <button class="btn" id="clr">清除本次轨迹</button>
-<p>卫星影像较大，建议连 Wi-Fi 下载。设好航线后，联网时会自动下载沿线高清影像。</p>
-<p>影像：NASA EOSDIS GIBS（Blue Marble、VIIRS 夜间灯光）。地图：Natural Earth（world-atlas）。机场：OurAirports。高空风和天气：Open-Meteo（CC BY 4.0）。位置只保存在这台手机上；获取高空风和天气时，会把航线坐标和约 10 km 精度的当前位置发给 Open-Meteo。仅供娱乐，不可用于导航。</p>
+<p>卫星影像较大，建议连 Wi-Fi 下载。设好航线后，联网时会自动下载沿线高清影像和两端机场的卫星图。机场影像请求会将机场所在范围发给 EOX。</p>
+<p>影像：NASA EOSDIS GIBS（Blue Marble）。地图：Natural Earth（world-atlas）。机场：OurAirports。高空风和天气：Open-Meteo（CC BY 4.0）。位置只保存在这台手机上；获取高空风和天气时，会把航线坐标和约 10 km 精度的当前位置发给 Open-Meteo。仅供娱乐，不可用于导航。</p>
 </div></section>
 
 <section class="sheet" id="rsheet" hidden><div>
@@ -217,6 +229,21 @@ input{color:var(--ink);width:100%;min-height:48px;margin-top:4px;background:#071
 <div class="two"><label>飞行时长：小时<input id="dh" type="number" inputmode="numeric" min="0" max="20" placeholder="可不填"></label><label>分钟<input id="dm" type="number" inputmode="numeric" min="0" max="59" placeholder="可不填"></label></div>
 <p>不填时长时，按巡航速度和季节平均高空风估算。机票上的时长含滑行，填的时候减去约 30 分钟。</p><p id="err" role="alert"></p>
 <button class="btn main" id="save">保存航线</button><button class="btn" id="rshare">分享航班</button><button class="btn" id="del">删除航线</button>
+</div></section>
+<section class="sheet" id="airSheet" hidden><div>
+<div class="hd"><h2>机场卫星图</h2><button class="x" id="airClose">返回</button></div>
+<div class="two"><button class="btn" id="airFrom"></button><button class="btn" id="airTo"></button></div>
+<h3 id="airName"></h3>
+<p id="airStatus" role="status"></p>
+<button class="btn" id="airRetry" hidden>重新加载</button>
+<div id="airView" hidden><img id="airImage" alt="" draggable="false"></div>
+<div id="airZoom" hidden>
+<button class="btn" id="airMinus" aria-label="缩小卫星图">−</button>
+<button class="btn" id="airFit">复位</button>
+<button class="btn" id="airPlus" aria-label="放大卫星图">＋</button>
+</div>
+<p>北向上 · 全图约 12 × 12 公里 · 放大后可滑动查看</p>
+<p class="airCredit">2025 年合成影像，非实时。<br><a href="https://cloudless.eox.at" target="_blank" rel="noopener">EOxCloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2025) · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a></p>
 </div></section>
 <script src="app.js"></script>
 </body></html>
