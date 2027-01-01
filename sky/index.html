@@ -117,6 +117,16 @@ input{color:var(--ink);width:100%;min-height:48px;margin-top:4px;background:#071
 .wakeRow{display:flex;align-items:center;gap:9px;color:var(--ink);min-height:44px;margin-top:6px}
 #wakeStatus{margin-left:auto;color:var(--dim);text-align:right;font-size:13px;max-width:44%}
 #gpsDetails select{display:block;background:#132a39;color:var(--ink);border:1px solid var(--line);border-radius:8px;width:100%;min-height:44px;font:inherit;font-size:16px;padding:4px;margin-top:4px}
+#flightCheck{border-block:1px solid var(--line);margin:16px 0;padding:4px 0}
+#flightCheck p{font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+#flightCheck summary{font-weight:600}
+#refFacts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#refFacts div,#refPoint{background:#132a39;border-radius:10px;padding:10px;font-size:12px;color:var(--dim)}
+#refFacts strong{display:block;color:var(--ink);font-size:18px;font-variant-numeric:tabular-nums}
+#refSeek{appearance:auto;-webkit-appearance:auto;min-height:36px;accent-color:var(--sky);padding:0}
+#refPoint{white-space:pre-line;font-variant-numeric:tabular-nums}
+#refPlot{margin-top:6px}
+#refLegend span{white-space:nowrap;margin-right:10px}
 </style>
 </head>
 <body>
@@ -161,10 +171,32 @@ input{color:var(--ink);width:100%;min-height:48px;margin-top:4px;background:#071
 <p id="sempty">还没有数据。飞行中收到 GPS 信号后，会自动记录高度和速度。</p>
 <div id="sbody"><div id="tiles"></div><table id="sl"></table><p id="sread" role="status"></p>
 <div id="hw"><h3>高度（m）</h3><svg id="c1" role="img"></svg></div><div id="vw"><h3>地速（km/h）</h3><svg id="c2" role="img"></svg></div>
-<p>只统计 GPS 实测的点，线断开的地方是没有信号。</p>
+<p>仅统计已采用的定位点。轨迹空白可能来自信号中断、后台暂停或位置待确认。</p>
 <details><summary>查看数据表</summary><table><thead><tr><th>时间</th><th>高度 m</th><th>地速 km/h</th></tr></thead><tbody id="stab"></tbody></table></details>
 <button class="btn" id="smap">在地图上显示</button><button class="btn" id="sarc">结束并存入历史</button><button class="btn" id="csv">导出表格（CSV）</button><button class="btn" id="gpx">导出轨迹（GPX）</button><button class="btn" id="sdel">删除这次航班</button></div>
 <label class="btn file">导入 GPX 轨迹<input id="gin" type="file" accept=".gpx,application/gpx+xml,application/xml,text/xml"></label>
+<details id="flightCheck">
+<summary>飞行定位对比 · 6.7</summary>
+<p>使用上方所选航班的轨迹。可导入同一航班的参考数据，按时间对齐。文件只在本机处理，不会修改实测轨迹。</p>
+<p id="refGaps"></p>
+<div class="two">
+<label class="btn file">航班 KML<input id="refFlight" type="file" accept=".kml,application/vnd.google-earth.kml+xml,application/xml,text/xml"></label>
+<label class="btn file">气压 CSV<input id="refPressure" type="file" accept=".csv,text/csv,text/plain"></label>
+</div>
+<p id="refState" role="status"></p>
+<div id="refBody" hidden>
+<div id="refFacts"></div>
+<p id="refLegend"></p>
+<svg id="refPlot" role="img" aria-label="按时间对齐的高度曲线，圆点表示零散读数"></svg>
+<label for="refSeek">拖动查看时间点（手机当地时间）</label>
+<input id="refSeek" type="range" min="0" step="1">
+<p id="refPoint"></p>
+<p id="refNote"></p>
+<button class="btn" id="refSave">导出对比 CSV</button>
+</div>
+<button class="x" id="refClear">移除参考数据</button>
+<p>支持 Flightradar24 带时间点的 KML。可选导入 Sensor Logger 的 Barometer.csv（time 为 Unix 纳秒，pressure 为 hPa）。客舱气压换算的是标准气压高度，不能替代飞机高度。曲线相近也不能证明因果关系。</p>
+</details>
 <div id="accw"><h3>估算准不准</h3><p>GPS 恢复时，自动对比当时的估算。</p><ul id="accl"></ul></div>
 </div></section>
 <section class="sheet" id="csheet" hidden><div>
@@ -199,11 +231,12 @@ input{color:var(--ink);width:100%;min-height:48px;margin-top:4px;background:#071
 <button class="btn" id="gps">开始定位</button>
 <label class="wakeRow"><input type="checkbox" id="keepAwake">定位时保持亮屏<span id="wakeStatus">等待定位</span></label>
 <details id="gpsDetails">
-<summary>定位诊断与日志 · 6.6</summary>
+<summary>定位诊断与日志 · 6.7</summary>
 <dl>
 <dt>位置来源</dt><dd id="gpsMode"></dd>
 <dt>定位状态</dt><dd id="gpsState"></dd>
 <dt>上次实测</dt><dd id="gpsAge"></dd>
+<dt>当前高度</dt><dd id="gpsHeightInfo"></dd>
 <dt>估算误差</dt><dd id="gpsRange"></dd>
 <dt>最近错误</dt><dd id="gpsLastError"></dd>
 <dt>收到 / 过滤</dt><dd id="gpsCount"></dd>
@@ -219,12 +252,13 @@ input{color:var(--ink);width:100%;min-height:48px;margin-top:4px;background:#071
 <p id="gpsSince"></p>
 <p id="gpsRecent"></p>
 <div class="two"><button class="btn" id="gpsExport">导出 CSV</button><button class="btn" id="gpsReset">清空日志</button></div>
-<p>日志仅保存在本机，含时间、事件、误差和延迟，不含经纬度。保留最近 2,000 条，30 秒内连续同类事件合并计数。粗定位仅辅助估算，不计入实测轨迹。</p>
+<button class="btn" id="openCheck">查看飞行定位对比</button>
+<p>日志仅保存在本机，含时间、事件、设备高度、误差和延迟，不含经纬度。保留最近 2,000 条，30 秒内连续同类事件合并计数。粗定位仅辅助估算，不计入实测轨迹。</p>
 </details>
 <button class="btn" id="mot">允许动作传感器</button>
 <h3>登机口做一次</h3>
 <p>起飞前在开阔处确认一次定位。之后保持本页打开、手机放稳，滑行、起飞、爬升、巡航、下降、着陆和到达都会自动识别。</p>
-<h3>机上收不到信号时 · 6.6</h3>
+<h3>机上收不到信号时 · 6.7</h3>
 <p>坐靠窗位，把手机贴近舷窗，保持屏幕亮着。定位中断时会保持监听并自动补查。飞行中刚恢复的零散位置只作参考，连续收到可信位置后才恢复实测轨迹。锁屏或切到后台可能暂停定位，常亮会增加耗电。长时间无信号时，可按座椅屏幕上的剩余距离校准估算。</p>
 <p>飞行模式下请确认“设置 → 隐私与安全性 → 定位服务”是开启的，并允许 Safari 网站使用“精确位置”。</p>
 <h3>其他</h3>
@@ -264,5 +298,6 @@ input{color:var(--ink);width:100%;min-height:48px;margin-top:4px;background:#071
 <p>北向上 · 全图约 12 × 12 公里 · 放大后可滑动查看</p>
 <p class="airCredit">2025 年合成影像，非实时。<br><a href="https://cloudless.eox.at" target="_blank" rel="noopener">EOxCloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2025) · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a></p>
 </div></section>
+<script src="flight-review.js"></script>
 <script src="app.js"></script>
 </body></html>
