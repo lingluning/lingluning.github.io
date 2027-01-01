@@ -113,6 +113,10 @@ input{color:var(--ink);width:100%;min-height:48px;margin-top:4px;background:#071
 #airBy,#airHint{position:absolute;bottom:calc(100% + 6px);left:12px;max-width:calc(100% - 80px);background:#04101ac9;border-radius:5px;padding:3px 6px;font-size:10px;color:#e6eff3;line-height:1.2}
 #airHint{font-size:13px}
 #airBy a{color:inherit}
+#keepAwake{width:22px;height:22px;min-height:0;appearance:auto;-webkit-appearance:checkbox;accent-color:var(--sky);margin:0}
+.wakeRow{display:flex;align-items:center;gap:9px;color:var(--ink);min-height:44px;margin-top:6px}
+#wakeStatus{margin-left:auto;color:var(--dim);text-align:right;font-size:13px;max-width:44%}
+#gpsDetails select{display:block;background:#132a39;color:var(--ink);border:1px solid var(--line);border-radius:8px;width:100%;min-height:44px;font:inherit;font-size:16px;padding:4px;margin-top:4px}
 </style>
 </head>
 <body>
@@ -193,8 +197,9 @@ input{color:var(--ink);width:100%;min-height:48px;margin-top:4px;background:#071
 <p id="verdict" role="status"></p>
 <button class="btn main" id="dl">一键准备全部数据</button>
 <button class="btn" id="gps">开始定位</button>
+<label class="wakeRow"><input type="checkbox" id="keepAwake">定位时保持亮屏<span id="wakeStatus">等待定位</span></label>
 <details id="gpsDetails">
-<summary>定位诊断与日志 · 6.5</summary>
+<summary>定位诊断与日志 · 6.6</summary>
 <dl>
 <dt>位置来源</dt><dd id="gpsMode"></dd>
 <dt>定位状态</dt><dd id="gpsState"></dd>
@@ -203,9 +208,14 @@ input{color:var(--ink);width:100%;min-height:48px;margin-top:4px;background:#071
 <dt>最近错误</dt><dd id="gpsLastError"></dd>
 <dt>收到 / 过滤</dt><dd id="gpsCount"></dd>
 <dt>粗定位 / 用于估算</dt><dd id="gpsWeak"></dd>
+<dt>断续定位待确认次数</dt><dd id="gpsPending"></dd>
 <dt>主动补查 / 重连</dt><dd id="gpsAttempts"></dd>
 <dt>屏幕常亮</dt><dd id="gpsPower"></dd>
 </dl>
+<div class="two">
+<label>机型（选填）<select id="gpsModel"><option value="">未记录</option><option>A320</option><option>A321</option><option>A330</option><option>A350</option><option>B737</option><option>B777</option><option>B787</option><option value="other">其他</option></select></label>
+<label>座位（选填）<select id="gpsSeat"><option value="">未记录</option><option value="left">左侧靠窗</option><option value="right">右侧靠窗</option><option value="other">非靠窗</option></select></label>
+</div><p>仅标记本页接下来的日志，不改变坐标。重新打开后请重新选择。</p>
 <p id="gpsSince"></p>
 <p id="gpsRecent"></p>
 <div class="two"><button class="btn" id="gpsExport">导出 CSV</button><button class="btn" id="gpsReset">清空日志</button></div>
@@ -214,8 +224,8 @@ input{color:var(--ink);width:100%;min-height:48px;margin-top:4px;background:#071
 <button class="btn" id="mot">允许动作传感器</button>
 <h3>登机口做一次</h3>
 <p>起飞前在开阔处确认一次定位。之后保持本页打开、手机放稳，滑行、起飞、爬升、巡航、下降、着陆和到达都会自动识别。</p>
-<h3>机上收不到信号时 · 6.5</h3>
-<p>坐靠窗位，把手机贴近舷窗，保持屏幕亮着。页面会自动重试，无需反复点击。长时间无信号时，可按座椅屏幕上的剩余距离校准估算。</p>
+<h3>机上收不到信号时 · 6.6</h3>
+<p>坐靠窗位，把手机贴近舷窗，保持屏幕亮着。定位中断时会保持监听并自动补查。飞行中刚恢复的零散位置只作参考，连续收到可信位置后才恢复实测轨迹。锁屏或切到后台可能暂停定位，常亮会增加耗电。长时间无信号时，可按座椅屏幕上的剩余距离校准估算。</p>
 <p>飞行模式下请确认“设置 → 隐私与安全性 → 定位服务”是开启的，并允许 Safari 网站使用“精确位置”。</p>
 <h3>其他</h3>
 <button class="btn" id="demo">演示一段飞行</button>
