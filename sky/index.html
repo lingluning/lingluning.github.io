@@ -106,6 +106,13 @@ input{color:var(--ink);width:100%;min-height:48px;margin-top:4px;background:#071
 #airZoom{display:grid;grid-template-columns:1fr 2fr 1fr;gap:8px}
 #airSheet .airCredit{font-size:12px}
 #airSheet a{color:var(--sky)}
+
+#airFocus{display:flex;gap:3px;margin-bottom:8px}
+#airFocus button{min-width:40px;min-height:44px;border:1px solid var(--line);border-radius:9px;background:#132a39;color:var(--sky);font-size:13px;padding:0 6px}
+#airFocus [aria-pressed=true]{color:var(--amber);border-color:currentColor}
+#airBy,#airHint{position:absolute;bottom:calc(100% + 6px);left:12px;max-width:calc(100% - 80px);background:#04101ac9;border-radius:5px;padding:3px 6px;font-size:10px;color:#e6eff3;line-height:1.2}
+#airHint{font-size:13px}
+#airBy a{color:inherit}
 </style>
 </head>
 <body>
@@ -121,7 +128,9 @@ input{color:var(--ink);width:100%;min-height:48px;margin-top:4px;background:#071
 <button id="cfg" aria-label="准备与自检"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg></button>
 </div>
 <div id="panel">
-<div id="airRow"><button id="route"><span id="rt"><b>设置航线</b><span>没有信号时可估算位置</span></span><div id="bar"><div></div></div></button><button id="airOpen" hidden>机场卫星图</button></div>
+<div id="airBy" hidden><a href="https://cloudless.eox.at" target="_blank" rel="noopener">EOxCloudless</a> by EOX IT Services GmbH · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA</a><br>Contains modified Copernicus Sentinel data 2025</div>
+<div id="airHint" hidden role="status"></div>
+<div id="airRow"><button id="route"><span id="rt"><b>设置航线</b><span>没有信号时可估算位置</span></span><div id="bar"><div></div></div></button><button id="airOpen" hidden>机场卫星图</button><div id="airFocus" hidden><button id="focusa"></button><button id="focusb"></button><button id="airBack">返回</button></div></div>
 <div id="win" hidden><div><span>左窗</span><b id="wl"></b></div><div><span>右窗</span><b id="wr"></b></div></div>
 <div id="nums">
 <dl><dt>地速</dt><dd id="n1">–</dd></dl><dl><dt>高度</dt><dd id="n2">–</dd></dl><dl><dt>航向</dt><dd id="n3">–</dd></dl><dl><dt>剩余时间</dt><dd id="n4">–</dd></dl>
@@ -185,7 +194,7 @@ input{color:var(--ink);width:100%;min-height:48px;margin-top:4px;background:#071
 <button class="btn main" id="dl">一键准备全部数据</button>
 <button class="btn" id="gps">开始定位</button>
 <details id="gpsDetails">
-<summary>定位诊断与日志 · 6.4</summary>
+<summary>定位诊断与日志 · 6.5</summary>
 <dl>
 <dt>位置来源</dt><dd id="gpsMode"></dd>
 <dt>定位状态</dt><dd id="gpsState"></dd>
@@ -205,7 +214,7 @@ input{color:var(--ink);width:100%;min-height:48px;margin-top:4px;background:#071
 <button class="btn" id="mot">允许动作传感器</button>
 <h3>登机口做一次</h3>
 <p>起飞前在开阔处确认一次定位。之后保持本页打开、手机放稳，滑行、起飞、爬升、巡航、下降、着陆和到达都会自动识别。</p>
-<h3>机上收不到信号时 · 6.4</h3>
+<h3>机上收不到信号时 · 6.5</h3>
 <p>坐靠窗位，把手机贴近舷窗，保持屏幕亮着。页面会自动重试，无需反复点击。长时间无信号时，可按座椅屏幕上的剩余距离校准估算。</p>
 <p>飞行模式下请确认“设置 → 隐私与安全性 → 定位服务”是开启的，并允许 Safari 网站使用“精确位置”。</p>
 <h3>其他</h3>
